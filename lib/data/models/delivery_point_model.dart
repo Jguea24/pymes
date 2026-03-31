@@ -1,4 +1,4 @@
-﻿import '../../core/utils/json_reader.dart';
+import '../../core/utils/json_reader.dart';
 
 class DeliveryPointModel {
   const DeliveryPointModel({
@@ -9,50 +9,50 @@ class DeliveryPointModel {
     required this.status,
   });
 
-  final int id;
-  final int routeId;
+  final String id;
+  final String routeId;
   final String customerName;
   final String address;
   final String status;
 
   factory DeliveryPointModel.fromJson(Map<String, dynamic> json) {
-    final customerValue = json['customer'];
+    final customerValue = json['customer'] ?? json['cliente'];
     final customer = customerValue is Map<String, dynamic>
         ? customerValue
         : const <String, dynamic>{};
 
     final customerName = JsonReader.asString(
       json,
-      const ['customer_name'],
+      const ['customer_name', 'cliente_nombre', 'customer', 'cliente'],
       fallback: JsonReader.asString(
         customer,
-        const ['name', 'full_name', 'business_name'],
+        const ['name', 'full_name', 'business_name', 'nombre'],
         fallback: 'Cliente sin nombre',
       ),
     );
 
     final address = JsonReader.asString(
       json,
-      const ['address', 'full_address', 'delivery_address'],
+      const ['address', 'direccion', 'full_address', 'delivery_address'],
       fallback: JsonReader.asString(
         customer,
-        const ['address', 'full_address'],
+        const ['address', 'direccion', 'full_address'],
         fallback: '-',
       ),
     );
 
     return DeliveryPointModel(
-      id: JsonReader.asInt(json, const ['id', 'pk']),
-      routeId: JsonReader.asNestedId(
+      id: JsonReader.asStringId(json, const ['uuid', 'id', 'pk']),
+      routeId: JsonReader.asStringId(
         json,
-        const ['route', 'route_id'],
+        const ['ruta', 'route', 'route_id', 'ruta_id'],
       ),
       customerName: customerName,
       address: address,
       status: JsonReader.asString(
         json,
-        const ['status', 'state'],
-        fallback: 'pending',
+        const ['status', 'estado', 'state'],
+        fallback: 'PENDIENTE',
       ),
     );
   }

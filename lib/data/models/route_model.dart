@@ -1,46 +1,105 @@
-﻿import '../../core/utils/json_reader.dart';
+import '../../core/utils/json_reader.dart';
 
 class RouteModel {
   const RouteModel({
     required this.id,
-    required this.code,
-    required this.name,
     required this.status,
+    this.code,
+    this.name,
+    this.date,
+    this.driverId,
   });
 
-  final int id;
-  final String code;
-  final String name;
+  final String id;
   final String status;
+  final String? code;
+  final String? name;
+  final String? date;
+  final String? driverId;
 
   factory RouteModel.fromJson(Map<String, dynamic> json) {
-    final id = JsonReader.asInt(json, const ['id', 'pk']);
+    var id = JsonReader.asStringId(
+      json,
+      const [
+        'uuid',
+        'id',
+        'pk',
+        'route_id',
+        'routeId',
+        'ruta_id',
+      ],
+      fallback: '',
+    );
+
+    if (id.isEmpty && json['route'] is Map<String, dynamic>) {
+      id = JsonReader.asStringId(
+        json['route'] as Map<String, dynamic>,
+        const [
+          'uuid',
+          'id',
+          'pk',
+          'route_id',
+          'routeId',
+          'ruta_id',
+        ],
+        fallback: '',
+      );
+    }
+
+    final name = JsonReader.asString(
+      json,
+      const ['name', 'nombre', 'title', 'description'],
+      fallback: id.isNotEmpty ? 'Ruta $id' : 'Ruta',
+    );
+
+    final code = JsonReader.asString(
+      json,
+      const [
+        'display_code',
+        'displayCode',
+        'code',
+        'codigo',
+        'route_code',
+        'reference',
+        'slug',
+      ],
+      fallback: '',
+    );
+
+    final driverId = JsonReader.asStringId(
+      json,
+      const ['repartidor', 'driver', 'driver_id', 'driverId', 'repartidor_id'],
+      fallback: '',
+    );
+
     return RouteModel(
       id: id,
-      code: JsonReader.asString(
-        json,
-        const ['code', 'route_code', 'reference', 'slug'],
-        fallback: 'ROUTE-$id',
-      ),
-      name: JsonReader.asString(
-        json,
-        const ['name', 'title', 'description'],
-        fallback: 'Ruta $id',
-      ),
+      code: code.isNotEmpty ? code : null,
+      name: name,
       status: JsonReader.asString(
         json,
-        const ['status', 'state'],
-        fallback: 'pending',
+        const ['status', 'estado', 'state'],
+        fallback: 'PENDIENTE',
       ),
+      date: JsonReader.asString(
+        json,
+        const ['date', 'fecha', 'route_date', 'scheduled_date'],
+        fallback: '',
+      ),
+      driverId: driverId.isNotEmpty ? driverId : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'uuid': id,
+      'display_code': code,
       'code': code,
       'name': name,
       'status': status,
+      'date': date,
+      'repartidor': driverId,
     };
   }
 }

@@ -1,30 +1,34 @@
-﻿import '../../core/utils/json_reader.dart';
+import '../../core/utils/json_reader.dart';
 
 class TrackingModel {
   const TrackingModel({
     required this.id,
-    required this.routeId,
     required this.latitude,
     required this.longitude,
     required this.recordedAt,
     required this.syncedFromOffline,
+    this.driverId,
   });
 
-  final int id;
-  final int routeId;
+  final String id;
   final double latitude;
   final double longitude;
   final DateTime recordedAt;
   final bool syncedFromOffline;
+  final String? driverId;
 
   factory TrackingModel.fromJson(Map<String, dynamic> json) {
     return TrackingModel(
-      id: JsonReader.asInt(json, const ['id', 'pk']),
-      routeId: JsonReader.asNestedId(json, const ['route', 'route_id']),
-      latitude: JsonReader.asDouble(json, const ['latitude', 'lat']),
+      id: JsonReader.asStringId(json, const ['uuid', 'id', 'pk']),
+      driverId: JsonReader.asStringId(
+        json,
+        const ['repartidor', 'repartidor_id', 'driver', 'driver_id'],
+        fallback: '',
+      ),
+      latitude: JsonReader.asDouble(json, const ['latitud', 'latitude', 'lat']),
       longitude: JsonReader.asDouble(
         json,
-        const ['longitude', 'lng', 'lon'],
+        const ['longitud', 'longitude', 'lng', 'lon'],
       ),
       recordedAt: JsonReader.asDateTime(
         json,

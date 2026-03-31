@@ -1,14 +1,17 @@
-﻿class RouteEntity {
+class RouteEntity {
   const RouteEntity({
     required this.id,
-    required this.code,
-    required this.name,
     required this.status,
+    this.code,
+    this.name,
+    this.date,
+    this.driverId,
   });
 
-  final int id;
-  final String code;
-  final String name;
+  final String id;
   final String status;
+  final String? code;
+  final String? name;
+  final String? date;
+  final String? driverId;
 }
-

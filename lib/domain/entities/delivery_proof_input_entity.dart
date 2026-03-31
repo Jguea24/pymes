@@ -1,4 +1,4 @@
-﻿class DeliveryProofInputEntity {
+class DeliveryProofInputEntity {
   const DeliveryProofInputEntity({
     required this.deliveryPointId,
     required this.status,
@@ -9,7 +9,7 @@
     this.deviceRecordedAt,
   });
 
-  final int deliveryPointId;
+  final String deliveryPointId;
   final String status;
   final String? imagePath;
   final String? signaturePath;
@@ -17,4 +17,3 @@
   final bool syncedFromOffline;
   final DateTime? deviceRecordedAt;
 }
-

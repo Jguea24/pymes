@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 
 import '../../core/errors/api_exception.dart';
 import '../../core/network/api_paths.dart';
@@ -11,11 +11,12 @@ class TrackingRemoteDataSource {
 
   final Dio _dio;
 
-  Future<List<TrackingModel>> listTracking({int? routeId}) async {
+  Future<List<TrackingModel>> listTracking({String? driverId}) async {
     try {
       final response = await _dio.get<dynamic>(
-        ApiPaths.tracking,
-        queryParameters: routeId != null ? {'route': routeId} : null,
+        driverId != null && driverId.trim().isNotEmpty
+            ? ApiPaths.trackingByRepartidor(driverId)
+            : ApiPaths.tracking,
       );
       final list = ApiResponseParser.extractList(
         response.data,

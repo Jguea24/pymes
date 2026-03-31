@@ -1,4 +1,4 @@
-﻿# pymes
+# pymes
 
 Flutter client MVVM para API Django REST (JWT).
 
@@ -9,10 +9,40 @@ Flutter client MVVM para API Django REST (JWT).
 - provider (ChangeNotifier)
 - image_picker
 
-## Base URL
+## Configuracion de API
+
+La app usa `API_BASE_URL` por `--dart-define` cuando lo envias.
+Si no lo envias, usa defaults:
 
 - Android emulador: `http://10.0.2.2:8000/api`
-- Web/Desktop: `http://127.0.0.1:8000/api`
+- Web en la misma PC (`localhost`): `http://127.0.0.1:8000/api`
+- Web abierta por IP (`http://<IP_PC>:<PUERTO_WEB>`): `http://<IP_PC>:8000/api`
+
+### Comandos recomendados
+
+Backend Django accesible en red local:
+
+```bash
+python manage.py runserver 0.0.0.0:8000
+```
+
+Flutter Android emulator:
+
+```bash
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+```
+
+Flutter Web en esta PC:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+Flutter Web para abrir desde otro dispositivo (misma red):
+
+```bash
+flutter run -d chrome --web-hostname=0.0.0.0 --web-port=8080 --dart-define=API_BASE_URL=http://<IP_DE_TU_PC>:8000/api
+```
 
 ## Estructura
 
@@ -23,7 +53,7 @@ Flutter client MVVM para API Django REST (JWT).
 
 ## Para dejarlo 100% exacto a tu backend
 
-Pásame un JSON real (request + response) de estos endpoints:
+P�same un JSON real (request + response) de estos endpoints:
 
 - `POST /auth/login/`
 - `POST /auth/refresh/`
@@ -55,4 +85,4 @@ Si tu backend usa errores tipo:
 { "ok": false, "error": "...", "details": ... }
 ```
 
-también envíame al menos 1 ejemplo real de error por endpoint crítico.
+tambien enviame al menos 1 ejemplo real de error por endpoint critico.

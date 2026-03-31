@@ -1,4 +1,4 @@
-﻿import '../../domain/entities/tracking_entity.dart';
+import '../../domain/entities/tracking_entity.dart';
 import '../../domain/entities/tracking_input_entity.dart';
 import '../../domain/repositories/tracking_repository.dart';
 import '../datasources/tracking_remote_ds.dart';
@@ -10,8 +10,8 @@ class TrackingRepositoryImpl implements TrackingRepository {
   final TrackingRemoteDataSource _remoteDataSource;
 
   @override
-  Future<List<TrackingEntity>> listTracking({int? routeId}) async {
-    final tracking = await _remoteDataSource.listTracking(routeId: routeId);
+  Future<List<TrackingEntity>> listTracking({String? driverId}) async {
+    final tracking = await _remoteDataSource.listTracking(driverId: driverId);
     return tracking.map(trackingToEntity).toList();
   }
 
@@ -21,4 +21,3 @@ class TrackingRepositoryImpl implements TrackingRepository {
     return trackingToEntity(tracking);
   }
 }
-

@@ -1,4 +1,4 @@
-﻿import '../entities/delivery_point_entity.dart';
+import '../entities/delivery_point_entity.dart';
 import '../repositories/deliveries_repository.dart';
 
 class ListDeliveryPointsUseCase {
@@ -6,8 +6,7 @@ class ListDeliveryPointsUseCase {
 
   final DeliveriesRepository _repository;
 
-  Future<List<DeliveryPointEntity>> call({required int routeId}) {
+  Future<List<DeliveryPointEntity>> call({required String routeId}) {
     return _repository.getDeliveryPoints(routeId: routeId);
   }
 }
-

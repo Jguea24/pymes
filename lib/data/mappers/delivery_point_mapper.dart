@@ -1,4 +1,4 @@
-﻿import '../../domain/entities/delivery_point_entity.dart';
+import '../../domain/entities/delivery_point_entity.dart';
 import '../models/delivery_point_model.dart';
 
 DeliveryPointEntity deliveryPointToEntity(DeliveryPointModel model) {
@@ -10,4 +10,3 @@ DeliveryPointEntity deliveryPointToEntity(DeliveryPointModel model) {
     status: model.status,
   );
 }
-

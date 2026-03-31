@@ -1,4 +1,4 @@
-﻿import '../repositories/auth_repository.dart';
+import '../repositories/auth_repository.dart';
 
 class RegisterUseCase {
   const RegisterUseCase(this._repository);
@@ -6,22 +6,22 @@ class RegisterUseCase {
   final AuthRepository _repository;
 
   Future<void> call({
+    required String empresaNombre,
+    required String plan,
     required String email,
+    required String nombre,
+    required String telefono,
     required String password,
     required String confirmPassword,
-    required String firstName,
-    required String lastName,
-    required String address,
-    required String birthDate,
   }) {
     return _repository.register(
+      empresaNombre: empresaNombre,
+      plan: plan,
       email: email,
+      nombre: nombre,
+      telefono: telefono,
       password: password,
       confirmPassword: confirmPassword,
-      firstName: firstName,
-      lastName: lastName,
-      address: address,
-      birthDate: birthDate,
     );
   }
 }

@@ -1,18 +1,17 @@
-﻿class TrackingEntity {
+class TrackingEntity {
   const TrackingEntity({
     required this.id,
-    required this.routeId,
     required this.latitude,
     required this.longitude,
     required this.recordedAt,
     required this.syncedFromOffline,
+    this.driverId,
   });
 
-  final int id;
-  final int routeId;
+  final String id;
   final double latitude;
   final double longitude;
   final DateTime recordedAt;
   final bool syncedFromOffline;
+  final String? driverId;
 }
-

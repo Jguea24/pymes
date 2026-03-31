@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 
 import '../storage/token_storage.dart';
 import 'api_paths.dart';
@@ -61,9 +61,17 @@ class AuthInterceptor extends Interceptor {
   }
 
   bool _isAuthRequest(String path) {
-    return path.contains('/auth/login') ||
-        path.contains('/auth/register') ||
-        path.contains('/auth/refresh');
+    final normalized = _stripLeadingSlash(path);
+    final loginPath = _stripLeadingSlash(ApiPaths.authLogin);
+    final registerPath = _stripLeadingSlash(ApiPaths.authRegister);
+    final refreshPath = _stripLeadingSlash(ApiPaths.authRefresh);
+    return normalized.contains(loginPath) ||
+        normalized.contains(registerPath) ||
+        normalized.contains(refreshPath);
+  }
+
+  String _stripLeadingSlash(String value) {
+    return value.startsWith('/') ? value.substring(1) : value;
   }
 
   Future<Response<dynamic>> _retryRequest(
@@ -149,3 +157,4 @@ class AuthInterceptor extends Interceptor {
     );
   }
 }
+

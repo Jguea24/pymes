@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 class ApiException implements Exception {
@@ -20,7 +20,13 @@ class ApiException implements Exception {
     dynamic resolvedDetails;
 
     if (responseData is Map<String, dynamic>) {
-      if (responseData['ok'] == false) {
+      final status = responseData['status']?.toString().toLowerCase();
+      if (status == 'error') {
+        resolvedMessage =
+            (responseData['message'] ?? responseData['error'] ?? resolvedMessage)
+                .toString();
+        resolvedDetails = responseData['data'] ?? responseData['details'];
+      } else if (responseData['ok'] == false) {
         resolvedMessage =
             (responseData['error'] ?? responseData['message'] ?? resolvedMessage)
                 .toString();
@@ -31,7 +37,10 @@ class ApiException implements Exception {
         final validationMessage = _firstValidationMessage(responseData);
         resolvedMessage =
             apiMessage ?? fallback ?? validationMessage ?? resolvedMessage;
-        resolvedDetails = responseData['details'] ?? responseData['errors'];
+        resolvedDetails = responseData['details'] ??
+            responseData['errors'] ??
+            responseData['data'] ??
+            _extractValidationDetails(responseData);
       }
     }
 
@@ -47,7 +56,7 @@ class ApiException implements Exception {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return 'Tiempo de espera agotado. Revisa tu conexión.';
+        return 'Tiempo de espera agotado. Revisa tu conexion.';
       case DioExceptionType.connectionError:
         if (_isLikelyWebCorsError(error)) {
           return 'No se pudo conectar desde navegador. Posible CORS o URL de API incorrecta.';
@@ -81,7 +90,7 @@ class ApiException implements Exception {
   static String? _firstValidationMessage(Map<String, dynamic> map) {
     for (final entry in map.entries) {
       final key = entry.key;
-      if (key == 'ok' || key == 'data' || key == 'details') {
+      if (key == 'ok' || key == 'data' || key == 'details' || key == 'status') {
         continue;
       }
 
@@ -94,6 +103,45 @@ class ApiException implements Exception {
       }
     }
     return null;
+  }
+
+  static Map<String, dynamic>? _extractValidationDetails(
+    Map<String, dynamic> map,
+  ) {
+    final details = <String, dynamic>{};
+
+    for (final entry in map.entries) {
+      final key = entry.key;
+      if (key == 'ok' ||
+          key == 'data' ||
+          key == 'details' ||
+          key == 'error' ||
+          key == 'message' ||
+          key == 'status') {
+        continue;
+      }
+
+      final value = entry.value;
+      if (value == null) {
+        continue;
+      }
+
+      if (value is String && value.trim().isEmpty) {
+        continue;
+      }
+
+      if (value is List && value.isEmpty) {
+        continue;
+      }
+
+      details[key] = value;
+    }
+
+    if (details.isEmpty) {
+      return null;
+    }
+
+    return details;
   }
 
   @override

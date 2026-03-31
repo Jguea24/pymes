@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_viewmodel.dart';
@@ -13,58 +13,27 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
-  final _firstNameController = TextEditingController();
-  final _lastNameController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _birthDateController = TextEditingController();
+  final _empresaController = TextEditingController();
+  final _nombreController = TextEditingController();
+  final _telefonoController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-  DateTime? _selectedBirthDate;
   bool _registerMode = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  String _selectedPlan = 'BASICO';
   String? _localError;
 
   @override
   void dispose() {
     _emailController.dispose();
-    _firstNameController.dispose();
-    _lastNameController.dispose();
-    _addressController.dispose();
-    _birthDateController.dispose();
+    _empresaController.dispose();
+    _nombreController.dispose();
+    _telefonoController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
-    final initial =
-        _selectedBirthDate ?? DateTime(now.year - 18, now.month, now.day);
-
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(1900),
-      lastDate: now,
-      helpText: 'Selecciona fecha de nacimiento',
-    );
-
-    if (selected == null) {
-      return;
-    }
-
-    setState(() {
-      _selectedBirthDate = selected;
-      _birthDateController.text = _formatDate(selected);
-    });
-  }
-
-  String _formatDate(DateTime date) {
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$month-$day';
   }
 
   Future<void> _submit(AuthViewModel viewModel) async {
@@ -73,10 +42,9 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     final email = _emailController.text.trim();
-    final firstName = _firstNameController.text.trim();
-    final lastName = _lastNameController.text.trim();
-    final address = _addressController.text.trim();
-    final birthDate = _birthDateController.text.trim();
+    final empresaNombre = _empresaController.text.trim();
+    final nombre = _nombreController.text.trim();
+    final telefono = _telefonoController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
 
@@ -88,23 +56,23 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     if (_registerMode) {
-      if (firstName.isEmpty || lastName.isEmpty) {
+      if (empresaNombre.isEmpty) {
         setState(() {
-          _localError = 'Completa nombre y apellido.';
+          _localError = 'Ingresa el nombre de la empresa.';
         });
         return;
       }
 
-      if (address.isEmpty) {
+      if (nombre.isEmpty) {
         setState(() {
-          _localError = 'La direccion es obligatoria.';
+          _localError = 'Ingresa el nombre del administrador.';
         });
         return;
       }
 
-      if (_selectedBirthDate == null || birthDate.isEmpty) {
+      if (telefono.isEmpty) {
         setState(() {
-          _localError = 'Selecciona tu fecha de nacimiento.';
+          _localError = 'Ingresa un telefono valido.';
         });
         return;
       }
@@ -124,13 +92,13 @@ class _LoginPageState extends State<LoginPage> {
       }
 
       await viewModel.register(
+        empresaNombre: empresaNombre,
+        plan: _selectedPlan,
         email: email,
+        nombre: nombre,
+        telefono: telefono,
         password: password,
         confirmPassword: confirmPassword,
-        firstName: firstName,
-        lastName: lastName,
-        address: address,
-        birthDate: birthDate,
       );
 
       if (!mounted) {
@@ -138,15 +106,14 @@ class _LoginPageState extends State<LoginPage> {
       }
 
       if (viewModel.status == ViewStatus.success) {
-        _firstNameController.clear();
-        _lastNameController.clear();
-        _addressController.clear();
-        _birthDateController.clear();
+        _empresaController.clear();
+        _nombreController.clear();
+        _telefonoController.clear();
         _passwordController.clear();
         _confirmPasswordController.clear();
 
         setState(() {
-          _selectedBirthDate = null;
+          _selectedPlan = 'BASICO';
           _registerMode = false;
         });
 
@@ -227,7 +194,7 @@ class _LoginPageState extends State<LoginPage> {
                                 duration: const Duration(milliseconds: 260),
                                 curve: Curves.easeOut,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.92),
+                                  color: Colors.white.withOpacity(0.92),
                                   borderRadius: BorderRadius.circular(26),
                                   border: Border.all(
                                     color: const Color(0x330F172A),
@@ -271,7 +238,7 @@ class _LoginPageState extends State<LoginPage> {
                                       const SizedBox(height: 6),
                                       Text(
                                         _registerMode
-                                            ? 'Completa tus datos para registrarte.'
+                                            ? 'Completa los datos de tu empresa para registrarte.'
                                             : 'Ingresa para administrar tus rutas y entregas.',
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
@@ -283,7 +250,7 @@ class _LoginPageState extends State<LoginPage> {
                                       _AuthInput(
                                         controller: _emailController,
                                         label: 'Correo electronico',
-                                        hint: 'ejemplo@correo.com',
+                                        hint: 'admin@empresa.com',
                                         icon: Icons.alternate_email_rounded,
                                         keyboardType:
                                             TextInputType.emailAddress,
@@ -294,38 +261,53 @@ class _LoginPageState extends State<LoginPage> {
                                       if (_registerMode) ...[
                                         const SizedBox(height: 12),
                                         _AuthInput(
-                                          controller: _firstNameController,
-                                          label: 'Nombre',
+                                          controller: _empresaController,
+                                          label: 'Nombre de la empresa',
+                                          icon: Icons.apartment_outlined,
+                                          textInputAction: TextInputAction.next,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        _AuthInput(
+                                          controller: _nombreController,
+                                          label: 'Nombre del administrador',
                                           icon: Icons.badge_outlined,
                                           textInputAction: TextInputAction.next,
                                         ),
                                         const SizedBox(height: 12),
                                         _AuthInput(
-                                          controller: _lastNameController,
-                                          label: 'Apellido',
-                                          icon: Icons.person_outline,
+                                          controller: _telefonoController,
+                                          label: 'Telefono',
+                                          icon: Icons.phone_outlined,
+                                          keyboardType: TextInputType.phone,
                                           textInputAction: TextInputAction.next,
                                         ),
                                         const SizedBox(height: 12),
-                                        _AuthInput(
-                                          controller: _addressController,
-                                          label: 'Direccion',
-                                          icon: Icons.location_on_outlined,
-                                          textInputAction: TextInputAction.next,
-                                        ),
-                                        const SizedBox(height: 12),
-                                        _AuthInput(
-                                          controller: _birthDateController,
-                                          label: 'Fecha de nacimiento',
-                                          hint: 'YYYY-MM-DD',
-                                          icon: Icons.cake_outlined,
-                                          readOnly: true,
-                                          onTap: _pickBirthDate,
-                                          suffix: IconButton(
-                                            onPressed: _pickBirthDate,
-                                            icon: const Icon(
-                                              Icons.calendar_today_outlined,
+                                        DropdownButtonFormField<String>(
+                                          value: _selectedPlan,
+                                          items: const [
+                                            DropdownMenuItem(
+                                              value: 'BASICO',
+                                              child: Text('BASICO'),
                                             ),
+                                            DropdownMenuItem(
+                                              value: 'PRO',
+                                              child: Text('PRO'),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'EMPRESA',
+                                              child: Text('EMPRESA'),
+                                            ),
+                                          ],
+                                          onChanged: (value) {
+                                            if (value == null) {
+                                              return;
+                                            }
+                                            setState(() {
+                                              _selectedPlan = value;
+                                            });
+                                          },
+                                          decoration: const InputDecoration(
+                                            labelText: 'Plan',
                                           ),
                                         ),
                                       ],

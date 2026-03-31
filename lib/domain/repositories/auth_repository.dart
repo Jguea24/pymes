@@ -1,14 +1,14 @@
-﻿import '../entities/auth_user_entity.dart';
+import '../entities/auth_user_entity.dart';
 
 abstract class AuthRepository {
   Future<void> register({
+    required String empresaNombre,
+    required String plan,
+    required String email,
+    required String nombre,
+    required String telefono,
     required String password,
     required String confirmPassword,
-    required String email,
-    required String firstName,
-    required String lastName,
-    required String address,
-    required String birthDate,
   });
 
   Future<AuthUserEntity?> login({
@@ -17,6 +17,8 @@ abstract class AuthRepository {
   });
 
   Future<AuthUserEntity?> getStoredUser();
+
+  Future<void> updateStoredUser(AuthUserEntity user);
 
   Future<void> logout();
 

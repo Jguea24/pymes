@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 
 import '../../core/errors/api_exception.dart';
 import '../../core/network/api_paths.dart';
@@ -11,23 +11,23 @@ class AuthRemoteDataSource {
   final Dio _dio;
 
   Future<void> register({
+    required String empresaNombre,
+    required String plan,
+    required String email,
+    required String nombre,
+    required String telefono,
     required String password,
     required String confirmPassword,
-    required String email,
-    required String firstName,
-    required String lastName,
-    required String address,
-    required String birthDate,
   }) async {
     try {
       final response = await _dio.post<dynamic>(
         ApiPaths.authRegister,
         data: {
+          'empresa_nombre': empresaNombre,
+          'plan': plan,
           'email': email,
-          'first_name': firstName,
-          'last_name': lastName,
-          'address': address,
-          'birth_date': birthDate,
+          'nombre': nombre,
+          'telefono': telefono,
           'password': password,
           'confirm_password': confirmPassword,
         },

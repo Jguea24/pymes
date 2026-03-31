@@ -1,4 +1,4 @@
-﻿import '../../domain/entities/route_entity.dart';
+import '../../domain/entities/route_entity.dart';
 import '../models/route_model.dart';
 
 RouteEntity routeToEntity(RouteModel model) {
@@ -7,6 +7,7 @@ RouteEntity routeToEntity(RouteModel model) {
     code: model.code,
     name: model.name,
     status: model.status,
+    date: model.date,
+    driverId: model.driverId,
   );
 }
-

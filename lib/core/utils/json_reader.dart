@@ -1,4 +1,4 @@
-﻿class JsonReader {
+class JsonReader {
   JsonReader._();
 
   static dynamic first(Map<String, dynamic> json, List<String> keys) {
@@ -47,6 +47,25 @@
       return int.tryParse(value) ?? fallback;
     }
     return fallback;
+  }
+
+  static String asStringId(
+    Map<String, dynamic> json,
+    List<String> keys, {
+    String fallback = '',
+  }) {
+    final value = first(json, keys);
+    if (value == null) {
+      return fallback;
+    }
+    if (value is Map<String, dynamic>) {
+      final nested = first(value, const ['id', 'pk', 'uuid', 'uid']);
+      if (nested == null) {
+        return fallback;
+      }
+      return nested.toString();
+    }
+    return value.toString();
   }
 
   static double asDouble(

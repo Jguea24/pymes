@@ -1,4 +1,5 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/env.dart';
 import '../storage/token_storage.dart';
@@ -18,14 +19,29 @@ class ApiClient {
           },
         ),
       ) {
+    if (kDebugMode) {
+      debugPrint('API baseUrl => ${dio.options.baseUrl}');
+    }
+
     dio.interceptors.add(
       AuthInterceptor(
         dio: dio,
         tokenStorage: tokenStorage,
       ),
     );
+
+    if (kDebugMode) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          requestHeader: false,
+          responseHeader: false,
+          error: true,
+        ),
+      );
+    }
   }
 
   final Dio dio;
 }
-

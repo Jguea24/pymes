@@ -1,22 +1,30 @@
-﻿import 'package:flutter/foundation.dart';
+﻿import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+
+import '../../core/errors/api_exception.dart';
 import '../../domain/entities/auth_user_entity.dart';
+import '../../domain/entities/usuario_input_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/register_usecase.dart';
+import '../../domain/usecases/update_usuario_me_usecase.dart';
 import 'view_state.dart';
 
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel({
     required LoginUseCase loginUseCase,
     required RegisterUseCase registerUseCase,
+    required UpdateUsuarioMeUseCase updateUsuarioMeUseCase,
     required AuthRepository authRepository,
-  }) : _loginUseCase = loginUseCase,
-       _registerUseCase = registerUseCase,
-       _authRepository = authRepository;
+  })  : _loginUseCase = loginUseCase,
+        _registerUseCase = registerUseCase,
+        _updateUsuarioMeUseCase = updateUsuarioMeUseCase,
+        _authRepository = authRepository;
 
   final LoginUseCase _loginUseCase;
   final RegisterUseCase _registerUseCase;
+  final UpdateUsuarioMeUseCase _updateUsuarioMeUseCase;
   final AuthRepository _authRepository;
 
   ViewStatus _status = ViewStatus.idle;
@@ -37,7 +45,11 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       _isAuthenticated = await _authRepository.hasSession();
-      _currentUser = _isAuthenticated ? await _authRepository.getStoredUser() : null;
+      _currentUser =
+          _isAuthenticated ? await _authRepository.getStoredUser() : null;
+    } catch (_) {
+      _isAuthenticated = false;
+      _currentUser = null;
     } finally {
       _isCheckingSession = false;
       notifyListeners();
@@ -56,37 +68,79 @@ class AuthViewModel extends ChangeNotifier {
       _isAuthenticated = true;
       _setStatus(ViewStatus.success);
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = _mapErrorMessage(e);
       _setStatus(ViewStatus.error);
     }
   }
 
   Future<void> register({
+    required String empresaNombre,
+    required String plan,
     required String email,
+    required String nombre,
+    required String telefono,
     required String password,
     required String confirmPassword,
-    required String firstName,
-    required String lastName,
-    required String address,
-    required String birthDate,
   }) async {
     _setStatus(ViewStatus.loading);
     _errorMessage = null;
 
     try {
       await _registerUseCase(
+        empresaNombre: empresaNombre,
+        plan: plan,
         email: email,
+        nombre: nombre,
+        telefono: telefono,
         password: password,
         confirmPassword: confirmPassword,
-        firstName: firstName,
-        lastName: lastName,
-        address: address,
-        birthDate: birthDate,
       );
       _setStatus(ViewStatus.success);
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = _mapErrorMessage(e);
       _setStatus(ViewStatus.error);
+    }
+  }
+
+  Future<bool> updateProfile(AuthUserEntity user, {Uint8List? photoBytes, String? photoName, String? photoPath}) async {
+    _setStatus(ViewStatus.loading);
+    _errorMessage = null;
+
+    try {
+      final fullName = user.fullName.trim();
+      final nombre = fullName.isNotEmpty ? fullName : user.displayName;
+      final input = UsuarioInputEntity(
+        nombre: nombre.trim().isEmpty ? null : nombre,
+        telefono: user.phone,
+        fotoBytes: photoBytes,
+        fotoName: photoName,
+        fotoPath: photoPath,
+      );
+
+      final updated = await _updateUsuarioMeUseCase(input);
+      final mergedName = (updated.nombre ?? nombre).trim();
+
+      final nextUser = user.copyWith(
+        firstName: mergedName.isNotEmpty ? mergedName : user.firstName,
+        lastName: mergedName.isNotEmpty ? null : user.lastName,
+        phone: updated.telefono ?? user.phone,
+        role: updated.role ?? user.role,
+        isStaff: updated.isStaff ?? user.isStaff,
+        birthDate: user.birthDate,
+        phoneCountryCode: user.phoneCountryCode,
+        photoUrl: updated.foto ?? user.photoUrl,
+        empresaNombre: user.empresaNombre,
+        address: user.address,
+      );
+
+      await _authRepository.updateStoredUser(nextUser);
+      _currentUser = nextUser;
+      _setStatus(ViewStatus.success);
+      return true;
+    } catch (e) {
+      _errorMessage = _mapErrorMessage(e);
+      _setStatus(ViewStatus.error);
+      return false;
     }
   }
 
@@ -109,4 +163,53 @@ class AuthViewModel extends ChangeNotifier {
     _status = status;
     notifyListeners();
   }
+
+  String _mapErrorMessage(Object error) {
+    if (error is ApiException) {
+      final details = _formatDetails(error.details);
+      if (details.isEmpty) {
+        return error.message;
+      }
+      return '${error.message} $details';
+    }
+    return error.toString();
+  }
+
+  String _formatDetails(dynamic details) {
+    if (details == null) {
+      return '';
+    }
+    if (details is String) {
+      return details.trim();
+    }
+    if (details is List) {
+      return details
+          .map((item) => _formatDetails(item))
+          .where((item) => item.isNotEmpty)
+          .join(' | ');
+    }
+    if (details is Map) {
+      final values = <String>[];
+      for (final entry in details.entries) {
+        final text = _formatDetails(entry.value);
+        if (text.isNotEmpty) {
+          values.add('${entry.key}: $text');
+        }
+      }
+      return values.join(' | ');
+    }
+    return details.toString();
+  }
 }
+
+
+
+
+
+
+
+
+
+
+
+
